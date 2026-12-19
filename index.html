@@ -2,20 +2,57 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Трекер очков — Лорды Уотердипа (Undermountain)</title>
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; }
-        body { background: #141824; color: #e8e8f0; margin: 0; padding: 16px; display: flex; justify-content: center; }
-        .container { max-width: 1400px; width: 100%; }
-        h1 { text-align: center; color: #d4af37; letter-spacing: 1px; margin: 0 0 4px 0; font-size: 1.7rem; }
-        .subtitle { text-align: center; color: #8a92aa; margin-bottom: 18px; font-size: 0.85rem; }
-        .panel { background: #1e2436; border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; border: 1px solid #2f3850; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
-        .setup-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-        .setup-row label { font-weight: 600; color: #b8c0d8; font-size: 0.9rem; }
-        select, input[type="text"], input[type="number"] { background: #141824; border: 1px solid #2f3850; color: #e8e8f0; padding: 6px 10px; border-radius: 8px; font-size: 0.9rem; outline: none; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            width: 100%;
+        }
+        body {
+            background: #141824;
+            color: #e8e8f0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            -webkit-text-size-adjust: 100%;
+        }
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            overflow-x: hidden;
+        }
+        h1 { text-align: center; color: #d4af37; letter-spacing: 1px; margin: 0 0 4px 0; font-size: 1.5rem; }
+        .subtitle { text-align: center; color: #8a92aa; margin-bottom: 12px; font-size: 0.8rem; }
+        .panel { background: #1e2436; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #2f3850; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+        .setup-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .setup-row label { font-weight: 600; color: #b8c0d8; font-size: 0.85rem; }
+        select, input[type="text"], input[type="number"] {
+            background: #141824;
+            border: 1px solid #2f3850;
+            color: #e8e8f0;
+            padding: 6px 8px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            outline: none;
+            min-width: 0;
+        }
         select:focus, input:focus { border-color: #d4af37; }
-        button { background: #d4af37; color: #141824; border: none; padding: 7px 14px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: background 0.15s, transform 0.1s; }
+        button {
+            background: #d4af37;
+            color: #141824;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+            white-space: nowrap;
+        }
         button:hover { background: #e8c84a; }
         button:active { transform: scale(0.96); }
         button.secondary { background: #2f3850; color: #e8e8f0; }
@@ -24,43 +61,147 @@
         button.danger:hover { background: #c25555; }
         button.minus { background: #3a3f55; color: #ff8a8a; }
         button.minus:hover { background: #4a5068; }
-        .players-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
-        .player-card { background: #1a2032; border-radius: 12px; padding: 14px; border: 1px solid #2f3850; position: relative; transition: border-color 0.2s; }
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 10px;
+            width: 100%;
+        }
+        .player-card {
+            background: #1a2032;
+            border-radius: 12px;
+            padding: 10px;
+            border: 1px solid #2f3850;
+            position: relative;
+            transition: border-color 0.2s;
+            width: 100%;
+            overflow: hidden;
+        }
         .player-card.winner { border-color: #d4af37; box-shadow: 0 0 0 1px #d4af37, 0 0 20px rgba(212, 175, 55, 0.25); }
-        .card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-        .card-header input.player-name { flex: 1; background: transparent; border: 1px solid transparent; color: #d4af37; font-size: 1.05rem; font-weight: 700; padding: 4px 6px; border-radius: 6px; min-width: 0; }
+        .card-header { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+        .card-header input.player-name {
+            flex: 1;
+            background: transparent;
+            border: 1px solid transparent;
+            color: #d4af37;
+            font-size: 0.95rem;
+            font-weight: 700;
+            padding: 3px 5px;
+            border-radius: 6px;
+            min-width: 0;
+            width: 100%;
+        }
         .card-header input.player-name:hover { border-color: #2f3850; }
         .card-header input.player-name:focus { border-color: #d4af37; background: #141824; }
-        .remove-btn { background: transparent; color: #7a3a3a; font-size: 1.1rem; padding: 2px 6px; line-height: 1; border-radius: 6px; }
+        .remove-btn { background: transparent; color: #7a3a3a; font-size: 1rem; padding: 2px 5px; line-height: 1; border-radius: 6px; flex-shrink: 0; }
         .remove-btn:hover { color: #ff6b6b; background: rgba(255, 107, 107, 0.1); }
-        .total-score-box { background: #141824; border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; display: flex; align-items: baseline; justify-content: space-between; border: 1px solid #2a3145; }
-        .total-score-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.6px; color: #7a829a; }
-        .total-score-value { font-size: 1.9rem; font-weight: 800; color: #fff; line-height: 1; letter-spacing: 1px; }
-        .score-input-row { display: flex; gap: 5px; align-items: center; margin-bottom: 8px; }
-        .score-input-row input { flex: 1; padding: 7px 8px; font-size: 0.9rem; text-align: center; min-width: 0; }
-        .score-input-row button { padding: 7px 11px; font-size: 1rem; font-weight: 800; min-width: 38px; }
-        .lord-select-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
-        .lord-select-row label { font-size: 0.8rem; color: #8a92aa; flex: 0 0 60px; }
-        .lord-select-row select { flex: 1; font-size: 0.85rem; }
-        .final-toggle { background: transparent; color: #8a92aa; font-size: 0.8rem; padding: 4px 0; text-align: left; width: 100%; border-top: 1px dashed #2f3850; margin-top: 4px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .total-score-box {
+            background: #141824;
+            border-radius: 10px;
+            padding: 6px 10px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            border: 1px solid #2a3145;
+            gap: 8px;
+        }
+        .total-score-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; color: #7a829a; }
+        .total-score-value { font-size: 1.6rem; font-weight: 800; color: #fff; line-height: 1; letter-spacing: 1px; }
+        .score-input-row { display: flex; gap: 4px; align-items: center; margin-bottom: 6px; }
+        .score-input-row input {
+            flex: 1;
+            padding: 6px 6px;
+            font-size: 0.85rem;
+            text-align: center;
+            min-width: 0;
+        }
+        .score-input-row button {
+            padding: 6px 9px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            min-width: 34px;
+            flex-shrink: 0;
+        }
+        .lord-select-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 6px; }
+        .lord-select-row label { font-size: 0.75rem; color: #8a92aa; flex: 0 0 auto; }
+        .lord-select-row select {
+            flex: 1 1 140px;
+            font-size: 0.8rem;
+            min-width: 0;
+            width: 100%;
+        }
+        .final-toggle {
+            background: transparent;
+            color: #8a92aa;
+            font-size: 0.75rem;
+            padding: 4px 0;
+            text-align: left;
+            width: 100%;
+            border-top: 1px dashed #2f3850;
+            margin-top: 4px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            white-space: normal;
+        }
         .final-toggle:hover { color: #d4af37; }
         .final-section { display: none; margin-top: 6px; padding-top: 6px; border-top: 1px solid #2f3850; }
         .final-section.open { display: block; }
-        .final-row { display: flex; gap: 6px; margin-bottom: 5px; align-items: center; }
-        .final-row label { flex: 0 0 100px; font-size: 0.78rem; color: #8a92aa; }
-        .final-row input, .final-row select { flex: 1; padding: 5px 7px; font-size: 0.85rem; min-width: 0; }
-        .quest-counts { margin-top: 6px; padding: 6px; background: #141824; border-radius: 8px; border: 1px solid #2a3145; }
-        .quest-counts .qc-title { font-size: 0.72rem; color: #7a829a; margin-bottom: 4px; text-transform: uppercase; }
-        .qc-row { display: flex; align-items: center; gap: 4px; margin-bottom: 3px; }
-        .qc-row label { flex: 0 0 80px; font-size: 0.75rem; color: #b8c0d8; }
-        .qc-row input { flex: 1; padding: 3px 5px; font-size: 0.8rem; text-align: center; }
-        .final-total-line { margin-top: 8px; padding: 8px; background: #252b3d; border-radius: 8px; text-align: center; font-weight: 700; color: #d4af37; font-size: 0.95rem; }
-        .winner-badge { display: inline-block; background: #d4af37; color: #141824; padding: 2px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 800; margin-left: 6px; vertical-align: middle; }
-        .actions-bar { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
-        .hint { font-size: 0.78rem; color: #6a728a; margin-top: 6px; text-align: center; }
-        .tie-note { text-align: center; color: #d4af37; font-size: 0.9rem; margin-top: 10px; min-height: 1.2em; }
-        .auto-bonus-display { font-size: 0.85rem; color: #d4af37; text-align: center; margin-top: 4px; min-height: 1.1em; }
-        @media (max-width: 500px) { .players-grid { grid-template-columns: 1fr; } .total-score-value { font-size: 1.5rem; } }
+        .final-row { display: flex; gap: 4px; margin-bottom: 4px; align-items: center; }
+        .final-row label { flex: 0 0 80px; font-size: 0.72rem; color: #8a92aa; }
+        .final-row input, .final-row select { flex: 1; padding: 4px 6px; font-size: 0.8rem; min-width: 0; width: 100%; }
+        .quest-counts { margin-top: 4px; padding: 5px; background: #141824; border-radius: 8px; border: 1px solid #2a3145; }
+        .quest-counts .qc-title { font-size: 0.68rem; color: #7a829a; margin-bottom: 3px; text-transform: uppercase; }
+        .qc-row { display: flex; align-items: center; gap: 3px; margin-bottom: 2px; }
+        .qc-row label { flex: 0 0 70px; font-size: 0.7rem; color: #b8c0d8; }
+        .qc-row input { flex: 1; padding: 3px 4px; font-size: 0.75rem; text-align: center; min-width: 0; }
+        .final-total-line {
+            margin-top: 6px;
+            padding: 6px;
+            background: #252b3d;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 700;
+            color: #d4af37;
+            font-size: 0.85rem;
+        }
+        .winner-badge {
+            display: inline-block;
+            background: #d4af37;
+            color: #141824;
+            padding: 1px 8px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+        .actions-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+        .hint { font-size: 0.72rem; color: #6a728a; margin-top: 4px; text-align: center; }
+        .tie-note { text-align: center; color: #d4af37; font-size: 0.85rem; margin-top: 8px; min-height: 1.1em; }
+        .auto-bonus-display { font-size: 0.78rem; color: #d4af37; text-align: center; margin-top: 3px; min-height: 1em; }
+
+        /* Очень узкие экраны */
+        @media (max-width: 400px) {
+            body { padding: 6px; }
+            h1 { font-size: 1.25rem; }
+            .players-grid { grid-template-columns: 1fr; gap: 8px; }
+            .player-card { padding: 8px; }
+            .total-score-value { font-size: 1.4rem; }
+            .final-row label { flex: 0 0 68px; font-size: 0.68rem; }
+            .qc-row label { flex: 0 0 60px; font-size: 0.66rem; }
+            .score-input-row button { min-width: 30px; padding: 6px 7px; font-size: 0.9rem; }
+        }
+        /* Планшеты и десктоп */
+        @media (min-width: 700px) {
+            body { padding: 16px; }
+            h1 { font-size: 1.7rem; }
+            .players-grid { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+            .player-card { padding: 14px; }
+            .total-score-value { font-size: 1.9rem; }
+        }
     </style>
 </head>
 <body>
@@ -93,10 +234,8 @@
 </div>
 
 <script>
-    // Список лордов с условиями
     const LORDS = [
         { id: 'none', name: '— не выбран —', type: 'none' },
-        // Базовые лорды (2 типа квестов по 4 очка)
         { id: 'brianne', name: 'Brianne Byndraeth (Arcana + Skullduggery)', type: 'dual', questTypes: ['arcana', 'skullduggery'], pointsPer: 4 },
         { id: 'caladorn', name: 'Caladorn Cassalanter (Skullduggery + Warfare)', type: 'dual', questTypes: ['skullduggery', 'warfare'], pointsPer: 4 },
         { id: 'durnan', name: 'Durnan the Wanderer (Commerce + Warfare)', type: 'dual', questTypes: ['commerce', 'warfare'], pointsPer: 4 },
@@ -108,7 +247,6 @@
         { id: 'piergeiron', name: 'Piergeiron the Paladinson (Piety + Warfare)', type: 'dual', questTypes: ['piety', 'warfare'], pointsPer: 4 },
         { id: 'sammereza', name: 'Sammereza Sulphontis (Arcana + Commerce)', type: 'dual', questTypes: ['arcana', 'commerce'], pointsPer: 4 },
         { id: 'larissa', name: 'Larissa Neathal (6 очков за каждое здание)', type: 'buildings', pointsPer: 6 },
-        // Undermountain лорды
         { id: 'halaster', name: 'Halaster Blackcloak (Undermountain: квесты + здания)', type: 'undermountain', pointsPer: 4 },
         { id: 'danilo', name: 'Danilo Thann (3 очка за каждый квест)', type: 'all_quests', pointsPer: 3 },
         { id: 'trobriand', name: 'Trobriand (5 очков за квесты стоимостью 10+)', type: 'high_quests', pointsPer: 5 },
@@ -123,11 +261,11 @@
             name: `Игрок ${index + 1}`,
             questScore: 0,
             lordId: 'none',
-            // Счётчики квестов по типам
             questCounts: { arcana: 0, commerce: 0, piety: 0, skullduggery: 0, warfare: 0, undermountain: 0 },
             buildings: 0,
             corruption: 0,
             highQuests: 0,
+            totalQuests: 0,
             gold: 0,
             adventurers: 0,
             finalScore: null
@@ -151,44 +289,22 @@
         renderPlayers();
     }
 
-    // Расчёт бонуса лорда для игрока
     function calcLordBonus(player) {
         const lord = getLord(player.lordId);
         if (lord.type === 'none') return 0;
-
         if (lord.type === 'dual') {
             let total = 0;
-            lord.questTypes.forEach(t => {
-                total += (player.questCounts[t] || 0) * lord.pointsPer;
-            });
+            lord.questTypes.forEach(t => { total += (player.questCounts[t] || 0) * lord.pointsPer; });
             return total;
         }
-        if (lord.type === 'buildings') {
-            return player.buildings * lord.pointsPer;
-        }
-        if (lord.type === 'undermountain') {
-            // 4 очка за каждый квест Undermountain + каждое здание Undermountain
-            // Упрощение: считаем квесты Undermountain и здания Undermountain
-            // Игрок вводит количество зданий Undermountain в отдельное поле? 
-            // Используем поле buildings для зданий Undermountain (упрощённо)
-            return (player.questCounts.undermountain || 0) * lord.pointsPer + (player.buildings || 0) * lord.pointsPer;
-        }
+        if (lord.type === 'buildings') return player.buildings * lord.pointsPer;
+        if (lord.type === 'undermountain') return (player.questCounts.undermountain || 0) * lord.pointsPer + (player.buildings || 0) * lord.pointsPer;
         if (lord.type === 'all_quests') {
-            // Danilo: 3 очка за каждый выполненный квест (не mandatory)
-            // Суммируем все типы квестов
-            const totalQuests = Object.values(player.questCounts).reduce((a, b) => a + b, 0) - (player.questCounts.undermountain || 0);
-            // Undermountain квесты тоже считаются, но у нас отдельное поле
-            // Проще: все квесты, включая undermountain
-            const all = Object.values(player.questCounts).reduce((a, b) => a + b, 0);
-            return all * lord.pointsPer;
+            const total = player.totalQuests !== undefined ? player.totalQuests : Object.values(player.questCounts).reduce((a, b) => a + b, 0);
+            return total * lord.pointsPer;
         }
-        if (lord.type === 'high_quests') {
-            // Trobriand: 5 очков за каждый квест стоимостью 10+
-            return player.highQuests * lord.pointsPer;
-        }
-        if (lord.type === 'corruption') {
-            return player.corruption * lord.pointsPer;
-        }
+        if (lord.type === 'high_quests') return player.highQuests * lord.pointsPer;
+        if (lord.type === 'corruption') return player.corruption * lord.pointsPer;
         return 0;
     }
 
@@ -201,7 +317,6 @@
             card.className = 'player-card';
             card.dataset.id = idx;
 
-            // Заголовок
             const header = document.createElement('div');
             header.className = 'card-header';
             const nameInput = document.createElement('input');
@@ -230,7 +345,6 @@
             }
             card.appendChild(header);
 
-            // Общий счёт
             const scoreBox = document.createElement('div');
             scoreBox.className = 'total-score-box';
             scoreBox.innerHTML = `
@@ -239,7 +353,6 @@
             `;
             card.appendChild(scoreBox);
 
-            // Ввод очков за ход
             const inputRow = document.createElement('div');
             inputRow.className = 'score-input-row';
             const scoreInput = document.createElement('input');
@@ -260,7 +373,6 @@
             inputRow.appendChild(minusBtn);
             card.appendChild(inputRow);
 
-            // Выбор лорда
             const lordRow = document.createElement('div');
             lordRow.className = 'lord-select-row';
             lordRow.innerHTML = `<label>Лорд:</label>`;
@@ -276,13 +388,11 @@
             lordSelect.addEventListener('change', (e) => {
                 players[idx].lordId = e.target.value;
                 updateAutoBonusDisplay(idx);
-                // Перерисовываем секцию квестов, если нужно
                 renderQuestCountsForPlayer(idx);
             });
             lordRow.appendChild(lordSelect);
             card.appendChild(lordRow);
 
-            // Отображение автоматического бонуса
             const autoBonusDiv = document.createElement('div');
             autoBonusDiv.className = 'auto-bonus-display';
             autoBonusDiv.id = `auto-bonus-${idx}`;
@@ -290,7 +400,6 @@
             autoBonusDiv.textContent = bonus > 0 ? `Бонус лорда: +${bonus}` : '';
             card.appendChild(autoBonusDiv);
 
-            // Сворачиваемая секция финальных бонусов
             const toggleBtn = document.createElement('button');
             toggleBtn.className = 'final-toggle';
             toggleBtn.innerHTML = `<span>Финальные бонусы и квесты</span><span>▾</span>`;
@@ -305,13 +414,11 @@
             finalSection.className = 'final-section';
             finalSection.id = `final-section-${idx}`;
 
-            // Счётчики квестов по типам (для лордов)
             const qcDiv = document.createElement('div');
             qcDiv.className = 'quest-counts';
             qcDiv.id = `quest-counts-${idx}`;
             finalSection.appendChild(qcDiv);
 
-            // Золото
             const goldRow = document.createElement('div');
             goldRow.className = 'final-row';
             goldRow.innerHTML = `<label>Золото:</label>`;
@@ -323,7 +430,6 @@
             goldRow.appendChild(goldInput);
             finalSection.appendChild(goldRow);
 
-            // Приключенцы
             const advRow = document.createElement('div');
             advRow.className = 'final-row';
             advRow.innerHTML = `<label>Приключенцы:</label>`;
@@ -335,7 +441,6 @@
             advRow.appendChild(advInput);
             finalSection.appendChild(advRow);
 
-            // Итог
             const totalLine = document.createElement('div');
             totalLine.className = 'final-total-line';
             totalLine.id = `final-total-${idx}`;
@@ -345,12 +450,10 @@
             card.appendChild(finalSection);
             grid.appendChild(card);
 
-            // Заполняем счётчики квестов для этого игрока
             renderQuestCountsForPlayer(idx);
         });
     }
 
-    // Отрисовка полей счётчиков квестов в зависимости от лорда
     function renderQuestCountsForPlayer(idx) {
         const container = document.getElementById(`quest-counts-${idx}`);
         if (!container) return;
@@ -368,8 +471,7 @@
             html += `<div class="qc-row"><label>Undermountain:</label><input type="number" min="0" value="${player.questCounts.undermountain || 0}" data-quest-type="undermountain" data-player="${idx}" class="qc-input"></div>`;
             html += `<div class="qc-row"><label>Здания UM:</label><input type="number" min="0" value="${player.buildings}" data-field="buildings" data-player="${idx}" class="qc-input"></div>`;
         } else if (lord.type === 'all_quests') {
-            // Danilo: считаем все квесты, показываем сумму
-            const total = Object.values(player.questCounts).reduce((a, b) => a + b, 0);
+            const total = player.totalQuests !== undefined ? player.totalQuests : 0;
             html += `<div class="qc-row"><label>Всего квестов:</label><input type="number" min="0" value="${total}" data-field="totalQuests" data-player="${idx}" class="qc-input"></div>`;
         } else if (lord.type === 'high_quests') {
             html += `<div class="qc-row"><label>Квесты 10+:</label><input type="number" min="0" value="${player.highQuests}" data-field="highQuests" data-player="${idx}" class="qc-input"></div>`;
@@ -378,12 +480,11 @@
         } else if (lord.type === 'buildings') {
             html += `<div class="qc-row"><label>Здания:</label><input type="number" min="0" value="${player.buildings}" data-field="buildings" data-player="${idx}" class="qc-input"></div>`;
         } else {
-            html += `<div style="font-size:0.8rem;color:#6a728a;">Выберите лорда для подсчёта</div>`;
+            html += `<div style="font-size:0.75rem;color:#6a728a;">Выберите лорда для подсчёта</div>`;
         }
 
         container.innerHTML = html;
 
-        // Обработчики для полей квестов
         container.querySelectorAll('.qc-input').forEach(inp => {
             inp.addEventListener('change', (e) => {
                 const pIdx = parseInt(e.target.dataset.player, 10);
@@ -391,21 +492,11 @@
                 const field = e.target.dataset.field;
                 const val = parseInt(e.target.value, 10) || 0;
 
-                if (questType) {
-                    players[pIdx].questCounts[questType] = val;
-                } else if (field === 'buildings') {
-                    players[pIdx].buildings = val;
-                } else if (field === 'highQuests') {
-                    players[pIdx].highQuests = val;
-                } else if (field === 'corruption') {
-                    players[pIdx].corruption = val;
-                } else if (field === 'totalQuests') {
-                    // Для Danilo: распределяем? Упрощённо: сохраняем в отдельное поле
-                    // Но у нас нет отдельного поля. Используем сумму всех квестов, но для простоты
-                    // сохраним в questCounts.arcana как общее? Нет, лучше добавить поле.
-                    // Добавим поле totalQuests в player
-                    players[pIdx].totalQuests = val;
-                }
+                if (questType) players[pIdx].questCounts[questType] = val;
+                else if (field === 'buildings') players[pIdx].buildings = val;
+                else if (field === 'highQuests') players[pIdx].highQuests = val;
+                else if (field === 'corruption') players[pIdx].corruption = val;
+                else if (field === 'totalQuests') players[pIdx].totalQuests = val;
                 updateAutoBonusDisplay(pIdx);
             });
         });
@@ -420,10 +511,9 @@
         const player = players[idx];
         const el = document.getElementById(`auto-bonus-${idx}`);
         if (!el) return;
-        // Для Danilo используем totalQuests если задано
         let bonus;
         if (getLord(player.lordId).type === 'all_quests') {
-            const total = player.totalQuests !== undefined ? player.totalQuests : Object.values(player.questCounts).reduce((a, b) => a + b, 0);
+            const total = player.totalQuests !== undefined ? player.totalQuests : 0;
             bonus = total * 3;
         } else {
             bonus = calcLordBonus(player);
@@ -456,7 +546,6 @@
     }
 
     function calculateFinalScores() {
-        // Считываем финальные поля
         players.forEach((player, idx) => {
             const goldEl = document.getElementById(`gold-${idx}`);
             const advEl = document.getElementById(`adv-${idx}`);
@@ -464,21 +553,13 @@
             if (advEl) player.adventurers = parseInt(advEl.value, 10) || 0;
         });
 
-        // Расчёт
         players.forEach((p) => {
             const goldPts = Math.floor(p.gold / 2);
             const advPts = p.adventurers;
             const lordBonus = calcLordBonus(p);
-            // Для Danilo используем totalQuests
-            let lordBonusFinal = lordBonus;
-            if (getLord(p.lordId).type === 'all_quests') {
-                const total = p.totalQuests !== undefined ? p.totalQuests : Object.values(p.questCounts).reduce((a, b) => a + b, 0);
-                lordBonusFinal = total * 3;
-            }
-            p.finalScore = p.questScore + goldPts + advPts + lordBonusFinal;
+            p.finalScore = p.questScore + goldPts + advPts + lordBonus;
         });
 
-        // Победитель
         let maxScore = -1;
         let winners = [];
         players.forEach((p) => {
