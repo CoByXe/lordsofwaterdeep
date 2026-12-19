@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Трекер очков — Лорды Уотердипа (Undermountain)</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; }
+        body { background: #141824; color: #e8e8f0; margin: 0; padding: 16px; display: flex; justify-content: center; }
+        .container { max-width: 1400px; width: 100%; }
+        h1 { text-align: center; color: #d4af37; letter-spacing: 1px; margin: 0 0 4px 0; font-size: 1.7rem; }
+        .subtitle { text-align: center; color: #8a92aa; margin-bottom: 18px; font-size: 0.85rem; }
+        .panel { background: #1e2436; border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; border: 1px solid #2f3850; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+        .setup-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .setup-row label { font-weight: 600; color: #b8c0d8; font-size: 0.9rem; }
+        select, input[type="text"], input[type="number"] { background: #141824; border: 1px solid #2f3850; color: #e8e8f0; padding: 6px 10px; border-radius: 8px; font-size: 0.9rem; outline: none; }
+        select:focus, input:focus { border-color: #d4af37; }
+        button { background: #d4af37; color: #141824; border: none; padding: 7px 14px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: background 0.15s, transform 0.1s; }
+        button:hover { background: #e8c84a; }
+        button:active { transform: scale(0.96); }
+        button.secondary { background: #2f3850; color: #e8e8f0; }
+        button.secondary:hover { background: #3d4866; }
+        button.danger { background: #a84444; color: #fff; }
+        button.danger:hover { background: #c25555; }
+        button.minus { background: #3a3f55; color: #ff8a8a; }
+        button.minus:hover { background: #4a5068; }
+        .players-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+        .player-card { background: #1a2032; border-radius: 12px; padding: 14px; border: 1px solid #2f3850; position: relative; transition: border-color 0.2s; }
+        .player-card.winner { border-color: #d4af37; box-shadow: 0 0 0 1px #d4af37, 0 0 20px rgba(212, 175, 55, 0.25); }
+        .card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .card-header input.player-name { flex: 1; background: transparent; border: 1px solid transparent; color: #d4af37; font-size: 1.05rem; font-weight: 700; padding: 4px 6px; border-radius: 6px; min-width: 0; }
+        .card-header input.player-name:hover { border-color: #2f3850; }
+        .card-header input.player-name:focus { border-color: #d4af37; background: #141824; }
+        .remove-btn { background: transparent; color: #7a3a3a; font-size: 1.1rem; padding: 2px 6px; line-height: 1; border-radius: 6px; }
+        .remove-btn:hover { color: #ff6b6b; background: rgba(255, 107, 107, 0.1); }
+        .total-score-box { background: #141824; border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; display: flex; align-items: baseline; justify-content: space-between; border: 1px solid #2a3145; }
+        .total-score-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.6px; color: #7a829a; }
+        .total-score-value { font-size: 1.9rem; font-weight: 800; color: #fff; line-height: 1; letter-spacing: 1px; }
+        .score-input-row { display: flex; gap: 5px; align-items: center; margin-bottom: 8px; }
+        .score-input-row input { flex: 1; padding: 7px 8px; font-size: 0.9rem; text-align: center; min-width: 0; }
+        .score-input-row button { padding: 7px 11px; font-size: 1rem; font-weight: 800; min-width: 38px; }
+        .lord-select-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+        .lord-select-row label { font-size: 0.8rem; color: #8a92aa; flex: 0 0 60px; }
+        .lord-select-row select { flex: 1; font-size: 0.85rem; }
+        .final-toggle { background: transparent; color: #8a92aa; font-size: 0.8rem; padding: 4px 0; text-align: left; width: 100%; border-top: 1px dashed #2f3850; margin-top: 4px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .final-toggle:hover { color: #d4af37; }
+        .final-section { display: none; margin-top: 6px; padding-top: 6px; border-top: 1px solid #2f3850; }
+        .final-section.open { display: block; }
+        .final-row { display: flex; gap: 6px; margin-bottom: 5px; align-items: center; }
+        .final-row label { flex: 0 0 100px; font-size: 0.78rem; color: #8a92aa; }
+        .final-row input, .final-row select { flex: 1; padding: 5px 7px; font-size: 0.85rem; min-width: 0; }
+        .quest-counts { margin-top: 6px; padding: 6px; background: #141824; border-radius: 8px; border: 1px solid #2a3145; }
+        .quest-counts .qc-title { font-size: 0.72rem; color: #7a829a; margin-bottom: 4px; text-transform: uppercase; }
+        .qc-row { display: flex; align-items: center; gap: 4px; margin-bottom: 3px; }
+        .qc-row label { flex: 0 0 80px; font-size: 0.75rem; color: #b8c0d8; }
+        .qc-row input { flex: 1; padding: 3px 5px; font-size: 0.8rem; text-align: center; }
+        .final-total-line { margin-top: 8px; padding: 8px; background: #252b3d; border-radius: 8px; text-align: center; font-weight: 700; color: #d4af37; font-size: 0.95rem; }
+        .winner-badge { display: inline-block; background: #d4af37; color: #141824; padding: 2px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 800; margin-left: 6px; vertical-align: middle; }
+        .actions-bar { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+        .hint { font-size: 0.78rem; color: #6a728a; margin-top: 6px; text-align: center; }
+        .tie-note { text-align: center; color: #d4af37; font-size: 0.9rem; margin-top: 10px; min-height: 1.2em; }
+        .auto-bonus-display { font-size: 0.85rem; color: #d4af37; text-align: center; margin-top: 4px; min-height: 1.1em; }
+        @media (max-width: 500px) { .players-grid { grid-template-columns: 1fr; } .total-score-value { font-size: 1.5rem; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>⚔️ Лорды Уотердипа</h1>
+    <div class="subtitle">База + Undermountain · автоматический подсчёт бонуса лорда</div>
+
+    <div class="panel">
+        <div class="setup-row">
+            <label for="playerCount">Игроков:</label>
+            <select id="playerCount">
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4" selected>4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+            </select>
+            <button id="applyCountBtn">Применить</button>
+            <button id="resetAllBtn" class="danger">Сбросить всё</button>
+        </div>
+        <div class="hint">Выберите лорда в карточке — трекер сам посчитает бонус по завершённым квестам и зданиям.</div>
+    </div>
+
+    <div id="playersGrid" class="players-grid"></div>
+
+    <div class="actions-bar">
+        <button id="finalCalcBtn">🏆 Рассчитать финальный счёт</button>
+    </div>
+    <div id="tieMessage" class="tie-note"></div>
+</div>
+
+<script>
+    // Список лордов с условиями
+    const LORDS = [
+        { id: 'none', name: '— не выбран —', type: 'none' },
+        // Базовые лорды (2 типа квестов по 4 очка)
+        { id: 'brianne', name: 'Brianne Byndraeth (Arcana + Skullduggery)', type: 'dual', questTypes: ['arcana', 'skullduggery'], pointsPer: 4 },
+        { id: 'caladorn', name: 'Caladorn Cassalanter (Skullduggery + Warfare)', type: 'dual', questTypes: ['skullduggery', 'warfare'], pointsPer: 4 },
+        { id: 'durnan', name: 'Durnan the Wanderer (Commerce + Warfare)', type: 'dual', questTypes: ['commerce', 'warfare'], pointsPer: 4 },
+        { id: 'kyriani', name: 'Kyriani Agrivar (Arcana + Piety)', type: 'dual', questTypes: ['arcana', 'piety'], pointsPer: 4 },
+        { id: 'khelben', name: 'Khelben Arunsun (Arcana + Warfare)', type: 'dual', questTypes: ['arcana', 'warfare'], pointsPer: 4 },
+        { id: 'mirt', name: 'Mirt the Moneylender (Commerce + Piety)', type: 'dual', questTypes: ['commerce', 'piety'], pointsPer: 4 },
+        { id: 'nindil', name: 'Nindil Jalbuck (Piety + Skullduggery)', type: 'dual', questTypes: ['piety', 'skullduggery'], pointsPer: 4 },
+        { id: 'nymara', name: 'Nymara Scheiron (Commerce + Skullduggery)', type: 'dual', questTypes: ['commerce', 'skullduggery'], pointsPer: 4 },
+        { id: 'piergeiron', name: 'Piergeiron the Paladinson (Piety + Warfare)', type: 'dual', questTypes: ['piety', 'warfare'], pointsPer: 4 },
+        { id: 'sammereza', name: 'Sammereza Sulphontis (Arcana + Commerce)', type: 'dual', questTypes: ['arcana', 'commerce'], pointsPer: 4 },
+        { id: 'larissa', name: 'Larissa Neathal (6 очков за каждое здание)', type: 'buildings', pointsPer: 6 },
+        // Undermountain лорды
+        { id: 'halaster', name: 'Halaster Blackcloak (Undermountain: квесты + здания)', type: 'undermountain', pointsPer: 4 },
+        { id: 'danilo', name: 'Danilo Thann (3 очка за каждый квест)', type: 'all_quests', pointsPer: 3 },
+        { id: 'trobriand', name: 'Trobriand (5 очков за квесты стоимостью 10+)', type: 'high_quests', pointsPer: 5 },
+        { id: 'xanathar', name: 'Xanathar (4 очка за каждую коррупцию)', type: 'corruption', pointsPer: 4 }
+    ];
+
+    let players = [];
+
+    function createPlayer(index) {
+        return {
+            id: index,
+            name: `Игрок ${index + 1}`,
+            questScore: 0,
+            lordId: 'none',
+            // Счётчики квестов по типам
+            questCounts: { arcana: 0, commerce: 0, piety: 0, skullduggery: 0, warfare: 0, undermountain: 0 },
+            buildings: 0,
+            corruption: 0,
+            highQuests: 0,
+            gold: 0,
+            adventurers: 0,
+            finalScore: null
+        };
+    }
+
+    function getLord(id) {
+        return LORDS.find(l => l.id === id) || LORDS[0];
+    }
+
+    function initPlayers(count) {
+        const old = players;
+        players = [];
+        for (let i = 0; i < count; i++) {
+            if (old[i]) {
+                players.push({ ...old[i], id: i });
+            } else {
+                players.push(createPlayer(i));
+            }
+        }
+        renderPlayers();
+    }
+
+    // Расчёт бонуса лорда для игрока
+    function calcLordBonus(player) {
+        const lord = getLord(player.lordId);
+        if (lord.type === 'none') return 0;
+
+        if (lord.type === 'dual') {
+            let total = 0;
+            lord.questTypes.forEach(t => {
+                total += (player.questCounts[t] || 0) * lord.pointsPer;
+            });
+            return total;
+        }
+        if (lord.type === 'buildings') {
+            return player.buildings * lord.pointsPer;
+        }
+        if (lord.type === 'undermountain') {
+            // 4 очка за каждый квест Undermountain + каждое здание Undermountain
+            // Упрощение: считаем квесты Undermountain и здания Undermountain
+            // Игрок вводит количество зданий Undermountain в отдельное поле? 
+            // Используем поле buildings для зданий Undermountain (упрощённо)
+            return (player.questCounts.undermountain || 0) * lord.pointsPer + (player.buildings || 0) * lord.pointsPer;
+        }
+        if (lord.type === 'all_quests') {
+            // Danilo: 3 очка за каждый выполненный квест (не mandatory)
+            // Суммируем все типы квестов
+            const totalQuests = Object.values(player.questCounts).reduce((a, b) => a + b, 0) - (player.questCounts.undermountain || 0);
+            // Undermountain квесты тоже считаются, но у нас отдельное поле
+            // Проще: все квесты, включая undermountain
+            const all = Object.values(player.questCounts).reduce((a, b) => a + b, 0);
+            return all * lord.pointsPer;
+        }
+        if (lord.type === 'high_quests') {
+            // Trobriand: 5 очков за каждый квест стоимостью 10+
+            return player.highQuests * lord.pointsPer;
+        }
+        if (lord.type === 'corruption') {
+            return player.corruption * lord.pointsPer;
+        }
+        return 0;
+    }
+
+    function renderPlayers() {
+        const grid = document.getElementById('playersGrid');
+        grid.innerHTML = '';
+
+        players.forEach((player, idx) => {
+            const card = document.createElement('div');
+            card.className = 'player-card';
+            card.dataset.id = idx;
+
+            // Заголовок
+            const header = document.createElement('div');
+            header.className = 'card-header';
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.className = 'player-name';
+            nameInput.value = player.name;
+            nameInput.placeholder = `Игрок ${idx + 1}`;
+            nameInput.addEventListener('change', (e) => {
+                players[idx].name = e.target.value.trim() || `Игрок ${idx + 1}`;
+            });
+            header.appendChild(nameInput);
+
+            if (players.length > 2) {
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-btn';
+                removeBtn.textContent = '✕';
+                removeBtn.addEventListener('click', () => {
+                    if (players.length > 2) {
+                        players.splice(idx, 1);
+                        players.forEach((p, i) => p.id = i);
+                        document.getElementById('playerCount').value = players.length;
+                        renderPlayers();
+                    }
+                });
+                header.appendChild(removeBtn);
+            }
+            card.appendChild(header);
+
+            // Общий счёт
+            const scoreBox = document.createElement('div');
+            scoreBox.className = 'total-score-box';
+            scoreBox.innerHTML = `
+                <span class="total-score-label">Общий счёт</span>
+                <span class="total-score-value" id="total-${idx}">${player.questScore}</span>
+            `;
+            card.appendChild(scoreBox);
+
+            // Ввод очков за ход
+            const inputRow = document.createElement('div');
+            inputRow.className = 'score-input-row';
+            const scoreInput = document.createElement('input');
+            scoreInput.type = 'number';
+            scoreInput.min = '1';
+            scoreInput.placeholder = 'Очки за квест';
+            scoreInput.id = `input-${idx}`;
+            scoreInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') addScore(idx); });
+            const plusBtn = document.createElement('button');
+            plusBtn.textContent = '+';
+            plusBtn.addEventListener('click', () => addScore(idx));
+            const minusBtn = document.createElement('button');
+            minusBtn.className = 'minus';
+            minusBtn.textContent = '−';
+            minusBtn.addEventListener('click', () => subtractScore(idx));
+            inputRow.appendChild(scoreInput);
+            inputRow.appendChild(plusBtn);
+            inputRow.appendChild(minusBtn);
+            card.appendChild(inputRow);
+
+            // Выбор лорда
+            const lordRow = document.createElement('div');
+            lordRow.className = 'lord-select-row';
+            lordRow.innerHTML = `<label>Лорд:</label>`;
+            const lordSelect = document.createElement('select');
+            lordSelect.id = `lord-${idx}`;
+            LORDS.forEach(l => {
+                const opt = document.createElement('option');
+                opt.value = l.id;
+                opt.textContent = l.name;
+                if (l.id === player.lordId) opt.selected = true;
+                lordSelect.appendChild(opt);
+            });
+            lordSelect.addEventListener('change', (e) => {
+                players[idx].lordId = e.target.value;
+                updateAutoBonusDisplay(idx);
+                // Перерисовываем секцию квестов, если нужно
+                renderQuestCountsForPlayer(idx);
+            });
+            lordRow.appendChild(lordSelect);
+            card.appendChild(lordRow);
+
+            // Отображение автоматического бонуса
+            const autoBonusDiv = document.createElement('div');
+            autoBonusDiv.className = 'auto-bonus-display';
+            autoBonusDiv.id = `auto-bonus-${idx}`;
+            const bonus = calcLordBonus(player);
+            autoBonusDiv.textContent = bonus > 0 ? `Бонус лорда: +${bonus}` : '';
+            card.appendChild(autoBonusDiv);
+
+            // Сворачиваемая секция финальных бонусов
+            const toggleBtn = document.createElement('button');
+            toggleBtn.className = 'final-toggle';
+            toggleBtn.innerHTML = `<span>Финальные бонусы и квесты</span><span>▾</span>`;
+            toggleBtn.addEventListener('click', () => {
+                const section = document.getElementById(`final-section-${idx}`);
+                section.classList.toggle('open');
+                toggleBtn.querySelector('span:last-child').textContent = section.classList.contains('open') ? '▴' : '▾';
+            });
+            card.appendChild(toggleBtn);
+
+            const finalSection = document.createElement('div');
+            finalSection.className = 'final-section';
+            finalSection.id = `final-section-${idx}`;
+
+            // Счётчики квестов по типам (для лордов)
+            const qcDiv = document.createElement('div');
+            qcDiv.className = 'quest-counts';
+            qcDiv.id = `quest-counts-${idx}`;
+            finalSection.appendChild(qcDiv);
+
+            // Золото
+            const goldRow = document.createElement('div');
+            goldRow.className = 'final-row';
+            goldRow.innerHTML = `<label>Золото:</label>`;
+            const goldInput = document.createElement('input');
+            goldInput.type = 'number';
+            goldInput.min = '0';
+            goldInput.value = player.gold;
+            goldInput.id = `gold-${idx}`;
+            goldRow.appendChild(goldInput);
+            finalSection.appendChild(goldRow);
+
+            // Приключенцы
+            const advRow = document.createElement('div');
+            advRow.className = 'final-row';
+            advRow.innerHTML = `<label>Приключенцы:</label>`;
+            const advInput = document.createElement('input');
+            advInput.type = 'number';
+            advInput.min = '0';
+            advInput.value = player.adventurers;
+            advInput.id = `adv-${idx}`;
+            advRow.appendChild(advInput);
+            finalSection.appendChild(advRow);
+
+            // Итог
+            const totalLine = document.createElement('div');
+            totalLine.className = 'final-total-line';
+            totalLine.id = `final-total-${idx}`;
+            totalLine.textContent = player.finalScore !== null ? `Итог: ${player.finalScore}` : 'Итог: —';
+            finalSection.appendChild(totalLine);
+
+            card.appendChild(finalSection);
+            grid.appendChild(card);
+
+            // Заполняем счётчики квестов для этого игрока
+            renderQuestCountsForPlayer(idx);
+        });
+    }
+
+    // Отрисовка полей счётчиков квестов в зависимости от лорда
+    function renderQuestCountsForPlayer(idx) {
+        const container = document.getElementById(`quest-counts-${idx}`);
+        if (!container) return;
+        const player = players[idx];
+        const lord = getLord(player.lordId);
+
+        let html = '<div class="qc-title">Завершённые квесты</div>';
+
+        if (lord.type === 'dual') {
+            lord.questTypes.forEach(t => {
+                const label = getQuestLabel(t);
+                html += `<div class="qc-row"><label>${label}:</label><input type="number" min="0" value="${player.questCounts[t] || 0}" data-quest-type="${t}" data-player="${idx}" class="qc-input"></div>`;
+            });
+        } else if (lord.type === 'undermountain') {
+            html += `<div class="qc-row"><label>Undermountain:</label><input type="number" min="0" value="${player.questCounts.undermountain || 0}" data-quest-type="undermountain" data-player="${idx}" class="qc-input"></div>`;
+            html += `<div class="qc-row"><label>Здания UM:</label><input type="number" min="0" value="${player.buildings}" data-field="buildings" data-player="${idx}" class="qc-input"></div>`;
+        } else if (lord.type === 'all_quests') {
+            // Danilo: считаем все квесты, показываем сумму
+            const total = Object.values(player.questCounts).reduce((a, b) => a + b, 0);
+            html += `<div class="qc-row"><label>Всего квестов:</label><input type="number" min="0" value="${total}" data-field="totalQuests" data-player="${idx}" class="qc-input"></div>`;
+        } else if (lord.type === 'high_quests') {
+            html += `<div class="qc-row"><label>Квесты 10+:</label><input type="number" min="0" value="${player.highQuests}" data-field="highQuests" data-player="${idx}" class="qc-input"></div>`;
+        } else if (lord.type === 'corruption') {
+            html += `<div class="qc-row"><label>Коррупция:</label><input type="number" min="0" value="${player.corruption}" data-field="corruption" data-player="${idx}" class="qc-input"></div>`;
+        } else if (lord.type === 'buildings') {
+            html += `<div class="qc-row"><label>Здания:</label><input type="number" min="0" value="${player.buildings}" data-field="buildings" data-player="${idx}" class="qc-input"></div>`;
+        } else {
+            html += `<div style="font-size:0.8rem;color:#6a728a;">Выберите лорда для подсчёта</div>`;
+        }
+
+        container.innerHTML = html;
+
+        // Обработчики для полей квестов
+        container.querySelectorAll('.qc-input').forEach(inp => {
+            inp.addEventListener('change', (e) => {
+                const pIdx = parseInt(e.target.dataset.player, 10);
+                const questType = e.target.dataset.questType;
+                const field = e.target.dataset.field;
+                const val = parseInt(e.target.value, 10) || 0;
+
+                if (questType) {
+                    players[pIdx].questCounts[questType] = val;
+                } else if (field === 'buildings') {
+                    players[pIdx].buildings = val;
+                } else if (field === 'highQuests') {
+                    players[pIdx].highQuests = val;
+                } else if (field === 'corruption') {
+                    players[pIdx].corruption = val;
+                } else if (field === 'totalQuests') {
+                    // Для Danilo: распределяем? Упрощённо: сохраняем в отдельное поле
+                    // Но у нас нет отдельного поля. Используем сумму всех квестов, но для простоты
+                    // сохраним в questCounts.arcana как общее? Нет, лучше добавить поле.
+                    // Добавим поле totalQuests в player
+                    players[pIdx].totalQuests = val;
+                }
+                updateAutoBonusDisplay(pIdx);
+            });
+        });
+    }
+
+    function getQuestLabel(type) {
+        const map = { arcana: 'Arcana', commerce: 'Commerce', piety: 'Piety', skullduggery: 'Skullduggery', warfare: 'Warfare', undermountain: 'Undermountain' };
+        return map[type] || type;
+    }
+
+    function updateAutoBonusDisplay(idx) {
+        const player = players[idx];
+        const el = document.getElementById(`auto-bonus-${idx}`);
+        if (!el) return;
+        // Для Danilo используем totalQuests если задано
+        let bonus;
+        if (getLord(player.lordId).type === 'all_quests') {
+            const total = player.totalQuests !== undefined ? player.totalQuests : Object.values(player.questCounts).reduce((a, b) => a + b, 0);
+            bonus = total * 3;
+        } else {
+            bonus = calcLordBonus(player);
+        }
+        el.textContent = bonus > 0 ? `Бонус лорда: +${bonus}` : '';
+    }
+
+    function addScore(idx) {
+        const input = document.getElementById(`input-${idx}`);
+        if (!input) return;
+        const val = parseInt(input.value, 10);
+        if (!isNaN(val) && val > 0) {
+            players[idx].questScore += val;
+            input.value = '';
+            const totalEl = document.getElementById(`total-${idx}`);
+            if (totalEl) totalEl.textContent = players[idx].questScore;
+        }
+    }
+
+    function subtractScore(idx) {
+        const input = document.getElementById(`input-${idx}`);
+        if (!input) return;
+        const val = parseInt(input.value, 10);
+        if (!isNaN(val) && val > 0) {
+            players[idx].questScore = Math.max(0, players[idx].questScore - val);
+            input.value = '';
+            const totalEl = document.getElementById(`total-${idx}`);
+            if (totalEl) totalEl.textContent = players[idx].questScore;
+        }
+    }
+
+    function calculateFinalScores() {
+        // Считываем финальные поля
+        players.forEach((player, idx) => {
+            const goldEl = document.getElementById(`gold-${idx}`);
+            const advEl = document.getElementById(`adv-${idx}`);
+            if (goldEl) player.gold = parseInt(goldEl.value, 10) || 0;
+            if (advEl) player.adventurers = parseInt(advEl.value, 10) || 0;
+        });
+
+        // Расчёт
+        players.forEach((p) => {
+            const goldPts = Math.floor(p.gold / 2);
+            const advPts = p.adventurers;
+            const lordBonus = calcLordBonus(p);
+            // Для Danilo используем totalQuests
+            let lordBonusFinal = lordBonus;
+            if (getLord(p.lordId).type === 'all_quests') {
+                const total = p.totalQuests !== undefined ? p.totalQuests : Object.values(p.questCounts).reduce((a, b) => a + b, 0);
+                lordBonusFinal = total * 3;
+            }
+            p.finalScore = p.questScore + goldPts + advPts + lordBonusFinal;
+        });
+
+        // Победитель
+        let maxScore = -1;
+        let winners = [];
+        players.forEach((p) => {
+            if (p.finalScore > maxScore) { maxScore = p.finalScore; winners = [p]; }
+            else if (p.finalScore === maxScore) { winners.push(p); }
+        });
+
+        let tieMsg = '';
+        if (winners.length > 1) {
+            const maxGold = Math.max(...winners.map(p => p.gold));
+            const goldWinners = winners.filter(p => p.gold === maxGold);
+            if (goldWinners.length === 1) {
+                tieMsg = `Ничья по очкам! Побеждает ${goldWinners[0].name} (больше золота: ${goldWinners[0].gold}).`;
+                winners = goldWinners;
+            } else {
+                tieMsg = `Ничья по очкам и золоту: ${goldWinners.map(p => p.name).join(', ')}.`;
+                winners = goldWinners;
+            }
+        }
+
+        renderPlayers();
+
+        players.forEach((p, idx) => {
+            const section = document.getElementById(`final-section-${idx}`);
+            if (section) section.classList.add('open');
+            const totalLine = document.getElementById(`final-total-${idx}`);
+            if (totalLine) {
+                const isWinner = winners.some(w => w.id === p.id);
+                totalLine.innerHTML = `Итог: ${p.finalScore}` + (isWinner ? ' <span class="winner-badge">🏆</span>' : '');
+            }
+            const card = document.querySelector(`.player-card[data-id="${idx}"]`);
+            if (card && winners.some(w => w.id === p.id)) card.classList.add('winner');
+        });
+
+        document.getElementById('tieMessage').textContent = tieMsg;
+    }
+
+    function resetAll() {
+        const count = parseInt(document.getElementById('playerCount').value, 10);
+        players = [];
+        for (let i = 0; i < count; i++) players.push(createPlayer(i));
+        renderPlayers();
+        document.getElementById('tieMessage').textContent = '';
+    }
+
+    document.getElementById('applyCountBtn').addEventListener('click', () => {
+        initPlayers(parseInt(document.getElementById('playerCount').value, 10));
+    });
+    document.getElementById('resetAllBtn').addEventListener('click', resetAll);
+    document.getElementById('finalCalcBtn').addEventListener('click', calculateFinalScores);
+
+    initPlayers(4);
+</script>
+</body>
+</html>
