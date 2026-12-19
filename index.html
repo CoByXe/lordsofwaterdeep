@@ -4,55 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Трекер очков — Лорды Уотердипа (Undermountain)</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; }
-        html, body {
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden;
-            width: 100%;
-        }
-        body {
-            background: #141824;
-            color: #e8e8f0;
-            padding: 10px;
-            display: flex;
-            justify-content: center;
-            -webkit-text-size-adjust: 100%;
-        }
-        .container {
-            max-width: 1400px;
-            width: 100%;
-            overflow-x: hidden;
-        }
+        html, body { margin: 0; padding: 0; overflow-x: hidden; width: 100%; }
+        body { background: #141824; color: #e8e8f0; padding: 10px; display: flex; justify-content: center; -webkit-text-size-adjust: 100%; }
+        .container { max-width: 1400px; width: 100%; overflow-x: hidden; }
         h1 { text-align: center; color: #d4af37; letter-spacing: 1px; margin: 0 0 4px 0; font-size: 1.5rem; }
         .subtitle { text-align: center; color: #8a92aa; margin-bottom: 12px; font-size: 0.8rem; }
         .panel { background: #1e2436; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #2f3850; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
         .setup-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
         .setup-row label { font-weight: 600; color: #b8c0d8; font-size: 0.85rem; }
-        select, input[type="text"], input[type="number"] {
-            background: #141824;
-            border: 1px solid #2f3850;
-            color: #e8e8f0;
-            padding: 6px 8px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            outline: none;
-            min-width: 0;
-        }
+        select, input[type="text"], input[type="number"] { background: #141824; border: 1px solid #2f3850; color: #e8e8f0; padding: 6px 8px; border-radius: 8px; font-size: 0.85rem; outline: none; min-width: 0; }
         select:focus, input:focus { border-color: #d4af37; }
-        button {
-            background: #d4af37;
-            color: #141824;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-weight: 700;
-            font-size: 0.8rem;
-            cursor: pointer;
-            transition: background 0.15s, transform 0.1s;
-            white-space: nowrap;
-        }
+        button { background: #d4af37; color: #141824; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: background 0.15s, transform 0.1s; white-space: nowrap; }
         button:hover { background: #e8c84a; }
         button:active { transform: scale(0.96); }
         button.secondary { background: #2f3850; color: #e8e8f0; }
@@ -61,91 +26,25 @@
         button.danger:hover { background: #c25555; }
         button.minus { background: #3a3f55; color: #ff8a8a; }
         button.minus:hover { background: #4a5068; }
-        .players-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 10px;
-            width: 100%;
-        }
-        .player-card {
-            background: #1a2032;
-            border-radius: 12px;
-            padding: 10px;
-            border: 1px solid #2f3850;
-            position: relative;
-            transition: border-color 0.2s;
-            width: 100%;
-            overflow: hidden;
-        }
+        .players-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; width: 100%; }
+        .player-card { background: #1a2032; border-radius: 12px; padding: 10px; border: 1px solid #2f3850; position: relative; transition: border-color 0.2s; width: 100%; overflow: hidden; }
         .player-card.winner { border-color: #d4af37; box-shadow: 0 0 0 1px #d4af37, 0 0 20px rgba(212, 175, 55, 0.25); }
         .card-header { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-        .card-header input.player-name {
-            flex: 1;
-            background: transparent;
-            border: 1px solid transparent;
-            color: #d4af37;
-            font-size: 0.95rem;
-            font-weight: 700;
-            padding: 3px 5px;
-            border-radius: 6px;
-            min-width: 0;
-            width: 100%;
-        }
+        .card-header input.player-name { flex: 1; background: transparent; border: 1px solid transparent; color: #d4af37; font-size: 0.95rem; font-weight: 700; padding: 3px 5px; border-radius: 6px; min-width: 0; width: 100%; }
         .card-header input.player-name:hover { border-color: #2f3850; }
         .card-header input.player-name:focus { border-color: #d4af37; background: #141824; }
         .remove-btn { background: transparent; color: #7a3a3a; font-size: 1rem; padding: 2px 5px; line-height: 1; border-radius: 6px; flex-shrink: 0; }
         .remove-btn:hover { color: #ff6b6b; background: rgba(255, 107, 107, 0.1); }
-        .total-score-box {
-            background: #141824;
-            border-radius: 10px;
-            padding: 6px 10px;
-            margin-bottom: 6px;
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            border: 1px solid #2a3145;
-            gap: 8px;
-        }
+        .total-score-box { background: #141824; border-radius: 10px; padding: 6px 10px; margin-bottom: 6px; display: flex; align-items: baseline; justify-content: space-between; border: 1px solid #2a3145; gap: 8px; }
         .total-score-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; color: #7a829a; }
         .total-score-value { font-size: 1.6rem; font-weight: 800; color: #fff; line-height: 1; letter-spacing: 1px; }
         .score-input-row { display: flex; gap: 4px; align-items: center; margin-bottom: 6px; }
-        .score-input-row input {
-            flex: 1;
-            padding: 6px 6px;
-            font-size: 0.85rem;
-            text-align: center;
-            min-width: 0;
-        }
-        .score-input-row button {
-            padding: 6px 9px;
-            font-size: 0.95rem;
-            font-weight: 800;
-            min-width: 34px;
-            flex-shrink: 0;
-        }
+        .score-input-row input { flex: 1; padding: 6px 6px; font-size: 0.85rem; text-align: center; min-width: 0; }
+        .score-input-row button { padding: 6px 9px; font-size: 0.95rem; font-weight: 800; min-width: 34px; flex-shrink: 0; }
         .lord-select-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 6px; }
         .lord-select-row label { font-size: 0.75rem; color: #8a92aa; flex: 0 0 auto; }
-        .lord-select-row select {
-            flex: 1 1 140px;
-            font-size: 0.8rem;
-            min-width: 0;
-            width: 100%;
-        }
-        .final-toggle {
-            background: transparent;
-            color: #8a92aa;
-            font-size: 0.75rem;
-            padding: 4px 0;
-            text-align: left;
-            width: 100%;
-            border-top: 1px dashed #2f3850;
-            margin-top: 4px;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            white-space: normal;
-        }
+        .lord-select-row select { flex: 1 1 140px; font-size: 0.8rem; min-width: 0; width: 100%; }
+        .final-toggle { background: transparent; color: #8a92aa; font-size: 0.75rem; padding: 4px 0; text-align: left; width: 100%; border-top: 1px dashed #2f3850; margin-top: 4px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; white-space: normal; }
         .final-toggle:hover { color: #d4af37; }
         .final-section { display: none; margin-top: 6px; padding-top: 6px; border-top: 1px solid #2f3850; }
         .final-section.open { display: block; }
@@ -157,33 +56,13 @@
         .qc-row { display: flex; align-items: center; gap: 3px; margin-bottom: 2px; }
         .qc-row label { flex: 0 0 70px; font-size: 0.7rem; color: #b8c0d8; }
         .qc-row input { flex: 1; padding: 3px 4px; font-size: 0.75rem; text-align: center; min-width: 0; }
-        .final-total-line {
-            margin-top: 6px;
-            padding: 6px;
-            background: #252b3d;
-            border-radius: 8px;
-            text-align: center;
-            font-weight: 700;
-            color: #d4af37;
-            font-size: 0.85rem;
-        }
-        .winner-badge {
-            display: inline-block;
-            background: #d4af37;
-            color: #141824;
-            padding: 1px 8px;
-            border-radius: 20px;
-            font-size: 0.65rem;
-            font-weight: 800;
-            margin-left: 4px;
-            vertical-align: middle;
-        }
+        .final-total-line { margin-top: 6px; padding: 6px; background: #252b3d; border-radius: 8px; text-align: center; font-weight: 700; color: #d4af37; font-size: 0.85rem; }
+        .winner-badge { display: inline-block; background: #d4af37; color: #141824; padding: 1px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: 800; margin-left: 4px; vertical-align: middle; }
         .actions-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
         .hint { font-size: 0.72rem; color: #6a728a; margin-top: 4px; text-align: center; }
         .tie-note { text-align: center; color: #d4af37; font-size: 0.85rem; margin-top: 8px; min-height: 1.1em; }
         .auto-bonus-display { font-size: 0.78rem; color: #d4af37; text-align: center; margin-top: 3px; min-height: 1em; }
-
-        /* Очень узкие экраны */
+        .save-status { text-align: center; font-size: 0.7rem; color: #6a728a; margin-top: 10px; min-height: 1em; }
         @media (max-width: 400px) {
             body { padding: 6px; }
             h1 { font-size: 1.25rem; }
@@ -194,7 +73,6 @@
             .qc-row label { flex: 0 0 60px; font-size: 0.66rem; }
             .score-input-row button { min-width: 30px; padding: 6px 7px; font-size: 0.9rem; }
         }
-        /* Планшеты и десктоп */
         @media (min-width: 700px) {
             body { padding: 16px; }
             h1 { font-size: 1.7rem; }
@@ -231,9 +109,15 @@
         <button id="finalCalcBtn">🏆 Рассчитать финальный счёт</button>
     </div>
     <div id="tieMessage" class="tie-note"></div>
+    <div id="saveStatus" class="save-status"></div>
 </div>
 
 <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const STORAGE_KEY = 'waterdeep_tracker_state_v1';
+
     const LORDS = [
         { id: 'none', name: '— не выбран —', type: 'none' },
         { id: 'brianne', name: 'Brianne Byndraeth (Arcana + Skullduggery)', type: 'dual', questTypes: ['arcana', 'skullduggery'], pointsPer: 4 },
@@ -254,6 +138,7 @@
     ];
 
     let players = [];
+    let saveStatusTimer = null;
 
     function createPlayer(index) {
         return {
@@ -276,6 +161,79 @@
         return LORDS.find(l => l.id === id) || LORDS[0];
     }
 
+    // ---------- СОХРАНЕНИЕ / ЗАГРУЗКА ----------
+    function showSaveStatus(text) {
+        const el = document.getElementById('saveStatus');
+        if (!el) return;
+        el.textContent = text;
+        if (saveStatusTimer) clearTimeout(saveStatusTimer);
+        saveStatusTimer = setTimeout(() => { el.textContent = ''; }, 2500);
+    }
+
+    function saveState() {
+        const data = JSON.stringify(players);
+        // Пытаемся сохранить в CloudStorage
+        if (tg && tg.CloudStorage) {
+            tg.CloudStorage.setItem(STORAGE_KEY, data, (err) => {
+                if (err) {
+                    // Откат на localStorage
+                    try { localStorage.setItem(STORAGE_KEY, data); } catch (e) {}
+                    showSaveStatus('Сохранено локально');
+                } else {
+                    showSaveStatus('Сохранено в облако');
+                }
+            });
+        } else {
+            try { localStorage.setItem(STORAGE_KEY, data); } catch (e) {}
+            showSaveStatus('Сохранено локально');
+        }
+    }
+
+    function loadState(callback) {
+        function finish(value) {
+            if (value) {
+                try {
+                    const parsed = JSON.parse(value);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        players = parsed.map((p, i) => ({
+                            ...createPlayer(i),
+                            ...p,
+                            id: i
+                        }));
+                        callback(true);
+                        return;
+                    }
+                } catch (e) {}
+            }
+            callback(false);
+        }
+
+        if (tg && tg.CloudStorage) {
+            tg.CloudStorage.getItem(STORAGE_KEY, (err, value) => {
+                if (!err && value) {
+                    finish(value);
+                } else {
+                    // Откат на localStorage
+                    let local = null;
+                    try { local = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+                    finish(local);
+                }
+            });
+        } else {
+            let local = null;
+            try { local = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+            finish(local);
+        }
+    }
+
+    function clearSavedState() {
+        if (tg && tg.CloudStorage) {
+            tg.CloudStorage.removeItem(STORAGE_KEY, () => {});
+        }
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    }
+
+    // ---------- ЛОГИКА ----------
     function initPlayers(count) {
         const old = players;
         players = [];
@@ -287,6 +245,7 @@
             }
         }
         renderPlayers();
+        saveState();
     }
 
     function calcLordBonus(player) {
@@ -300,7 +259,7 @@
         if (lord.type === 'buildings') return player.buildings * lord.pointsPer;
         if (lord.type === 'undermountain') return (player.questCounts.undermountain || 0) * lord.pointsPer + (player.buildings || 0) * lord.pointsPer;
         if (lord.type === 'all_quests') {
-            const total = player.totalQuests !== undefined ? player.totalQuests : Object.values(player.questCounts).reduce((a, b) => a + b, 0);
+            const total = player.totalQuests !== undefined ? player.totalQuests : 0;
             return total * lord.pointsPer;
         }
         if (lord.type === 'high_quests') return player.highQuests * lord.pointsPer;
@@ -326,6 +285,7 @@
             nameInput.placeholder = `Игрок ${idx + 1}`;
             nameInput.addEventListener('change', (e) => {
                 players[idx].name = e.target.value.trim() || `Игрок ${idx + 1}`;
+                saveState();
             });
             header.appendChild(nameInput);
 
@@ -339,6 +299,7 @@
                         players.forEach((p, i) => p.id = i);
                         document.getElementById('playerCount').value = players.length;
                         renderPlayers();
+                        saveState();
                     }
                 });
                 header.appendChild(removeBtn);
@@ -389,6 +350,7 @@
                 players[idx].lordId = e.target.value;
                 updateAutoBonusDisplay(idx);
                 renderQuestCountsForPlayer(idx);
+                saveState();
             });
             lordRow.appendChild(lordSelect);
             card.appendChild(lordRow);
@@ -427,6 +389,10 @@
             goldInput.min = '0';
             goldInput.value = player.gold;
             goldInput.id = `gold-${idx}`;
+            goldInput.addEventListener('change', (e) => {
+                players[idx].gold = parseInt(e.target.value, 10) || 0;
+                saveState();
+            });
             goldRow.appendChild(goldInput);
             finalSection.appendChild(goldRow);
 
@@ -438,6 +404,10 @@
             advInput.min = '0';
             advInput.value = player.adventurers;
             advInput.id = `adv-${idx}`;
+            advInput.addEventListener('change', (e) => {
+                players[idx].adventurers = parseInt(e.target.value, 10) || 0;
+                saveState();
+            });
             advRow.appendChild(advInput);
             finalSection.appendChild(advRow);
 
@@ -498,6 +468,7 @@
                 else if (field === 'corruption') players[pIdx].corruption = val;
                 else if (field === 'totalQuests') players[pIdx].totalQuests = val;
                 updateAutoBonusDisplay(pIdx);
+                saveState();
             });
         });
     }
@@ -530,6 +501,7 @@
             input.value = '';
             const totalEl = document.getElementById(`total-${idx}`);
             if (totalEl) totalEl.textContent = players[idx].questScore;
+            saveState();
         }
     }
 
@@ -542,6 +514,7 @@
             input.value = '';
             const totalEl = document.getElementById(`total-${idx}`);
             if (totalEl) totalEl.textContent = players[idx].questScore;
+            saveState();
         }
     }
 
@@ -595,14 +568,17 @@
         });
 
         document.getElementById('tieMessage').textContent = tieMsg;
+        saveState();
     }
 
     function resetAll() {
         const count = parseInt(document.getElementById('playerCount').value, 10);
         players = [];
         for (let i = 0; i < count; i++) players.push(createPlayer(i));
+        clearSavedState();
         renderPlayers();
         document.getElementById('tieMessage').textContent = '';
+        showSaveStatus('Сброшено');
     }
 
     document.getElementById('applyCountBtn').addEventListener('click', () => {
@@ -611,7 +587,18 @@
     document.getElementById('resetAllBtn').addEventListener('click', resetAll);
     document.getElementById('finalCalcBtn').addEventListener('click', calculateFinalScores);
 
-    initPlayers(4);
+    // Запуск: пытаемся загрузить сохранённое состояние
+    loadState((loaded) => {
+        if (loaded) {
+            renderPlayers();
+            const countSel = document.getElementById('playerCount');
+            if (countSel && players.length >= 2 && players.length <= 6) {
+                countSel.value = players.length;
+            }
+        } else {
+            initPlayers(4);
+        }
+    });
 </script>
 </body>
 </html>
